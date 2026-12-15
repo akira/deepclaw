@@ -76,3 +76,18 @@ def test_build_context_report_includes_layering_and_tokens(monkeypatch, tmp_path
     assert "dummy-skill" in report
     assert "dummy_tool" in report
     assert "Estimated active context subtotal" in report
+
+
+def test_build_context_report_allows_new_skills_template_placeholders(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        "deepclaw.context_report.SKILLS_SYSTEM_PROMPT",
+        "{skills_locations}\n{skills_list}\n{skills_load_warnings}\n{skill_script_usage}",
+    )
+    monkeypatch.setattr("deepclaw.context_report._load_latest_checkpoint", lambda _thread_id: {})
+    monkeypatch.setattr("deepclaw.context_report.discover_tools", list)
+
+    config = DeepClawConfig(model="openai:gpt-5", workspace_root=str(tmp_path / "workspace"))
+
+    report = build_context_report(config, "thread-123")
+
+    assert "KeyError" not in report

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -195,10 +196,16 @@ def _format_skills_list(skills_metadata: list[dict[str, Any]], sources: list[str
 
 
 def _skills_prompt(skills_metadata: list[dict[str, Any]], sources: list[str]) -> str:
-    return SKILLS_SYSTEM_PROMPT.format(
-        skills_locations=_format_skills_locations(sources),
-        skills_list=_format_skills_list(skills_metadata, sources),
-        skills_load_warnings="",
+    # Deepagents owns this template and can add placeholders between releases.
+    # Keep the context report compatible with those additions until DeepClaw
+    # needs to populate a newly introduced value explicitly.
+    return SKILLS_SYSTEM_PROMPT.format_map(
+        defaultdict(
+            str,
+            skills_locations=_format_skills_locations(sources),
+            skills_list=_format_skills_list(skills_metadata, sources),
+            skills_load_warnings="",
+        )
     )
 
 
